@@ -13,13 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: github-pages
     steps:
-      - name: Generate a token
-        id: generate_token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.APP_CLIENT_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
@@ -60,8 +53,6 @@ jobs:
         if: env.LOCALS_JS_CHANGED == 'true' && env.MAIN_USER_JS_CHANGED == 'true'
         uses: maboloshi/dco-commit-action@v1
         with:
-          token: ${{ steps.generate_token.outputs.token }}
-          app-slug: ${{ steps.generate_token.outputs.app-slug }}
           parent-sha: ${{ github.sha }}
           files: "locals(greasyfork).js, main(greasyfork).user.js"
           headline: "main(greasyfork).user.js Sync Thesaurus to ${{ steps.greasyfork_version.outputs.version }}"
