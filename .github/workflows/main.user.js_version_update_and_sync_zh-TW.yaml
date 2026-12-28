@@ -16,13 +16,6 @@ jobs:
       locals_js_date: ${{ steps.main_version.outputs.locals_js_date }}
       commit-sha: ${{ steps.api_commit.outputs.commit-sha }}
     steps:
-      - name: Generate a token
-        id: generate_token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.APP_CLIENT_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
@@ -92,8 +85,6 @@ jobs:
         if: env.LOCALS_JS_CHANGED == 'true' && env.MAIN_USER_JS_CHANGED == 'true'
         uses: maboloshi/dco-commit-action@v1
         with:
-          token: ${{ steps.generate_token.outputs.token }}
-          app-slug: ${{ steps.generate_token.outputs.app-slug }}
           files: "main.user.js, main(nju.edu).user.js"
           headline: "main.user.js, main(nju.edu).user.js Update to ${{ steps.main_version.outputs.version }}"
 
@@ -107,13 +98,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ needs.update_main.outputs.commit-sha }}
-
-      - name: Generate token
-        id: generate_token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ vars.APP_CLIENT_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
 
       - name: Cache apt packages
         uses: actions/cache@v6
@@ -150,8 +134,6 @@ jobs:
       - name: Commit and push
         uses: maboloshi/dco-commit-action@v1
         with:
-          token: ${{ steps.generate_token.outputs.token }}
-          app-slug: ${{ steps.generate_token.outputs.app-slug }}
           parent-sha: ${{ needs.update_main.outputs.commit-sha }}
           files: "main_zh-TW.user.js, locals_zh-TW.js"
           headline: "main_zh-TW.user.js Sync Thesaurus to ${{ steps.TW_version.outputs.version }}"
