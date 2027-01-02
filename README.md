@@ -59,10 +59,11 @@
 浏览器类型           | 支持的脚本管理器
 :------------------: | :---------------:
 Chrome / Chromium 内核 | [Tampermonkey][Tampermonkey], [Violentmonkey][Violentmonkey]
-Safari（全平台）     | [Tampermonkey][Tampermonkey], [Macaque][Macaque], [Stay][Stay]
-Firefox / Gecko 内核   | [Tampermonkey][Tampermonkey], [Violentmonkey][Violentmonkey]
-Via（Android）       | 内置管理器
-VS Code 集成浏览器  |
+Safari（全平台）| [Tampermonkey][Tampermonkey], [Macaque][Macaque], [Stay][Stay]
+Firefox / Gecko 内核 | [Tampermonkey][Tampermonkey], [Violentmonkey][Violentmonkey]
+Via（Android）| 内置管理器
+LibWeb（Ladybird）| [Tampermonkey][Tampermonkey]
+VS Code 集成浏览器 | [请参考扩展的自述文件](vscode-extension/README.md)
 
 ## 💻 安装指南
 
@@ -74,6 +75,7 @@ VS Code 集成浏览器  |
     1. 务必开启 “扩展程序” 管理中的 **“开发者模式”**[^1]
     1. 务必开启 “扩展程序” 管理中脚本管理器扩展的 **“允许运行用户脚本”**
     1. 具体可参考 [Tampermonkey 官方指引](https://www.tampermonkey.net/faq.php#Q209)
+1. **Ladybird 瓢虫浏览器：** 此浏览器的扩展安装方法可以参考 [蓝点网的这篇文章](https://ourl.co/156299) 或 询问 AI
 1. 选择安装源：
     - [GitHub 源【开发版】][main.user.js]
     - [南大镜像源【开发版】][main(nju.edu).user.js]
@@ -87,6 +89,11 @@ VS Code 集成浏览器  |
 > **版本说明**：
 > - 🚀 开发版：实时更新，每周五自动更新词库
 > - 🛡️ 稳定版：每周一同步开发版词库，更稳定
+
+> [!TIP]
+> **安装后没有汉化 / 弹出「词库文件 locals.js 未加载」？**
+> - 通常是脚本管理器拉取 `raw.githubusercontent.com` 的 `@require` 词库失败（网络问题，与浏览器无关，见 [#514](https://github.com/maboloshi/github-chinese/issues/514)）。请改用[南大镜像源【开发版】][main(nju.edu).user.js] 或 [GreasyFork 源【稳定版】][main(greasyfork).user.js] 重新安装；仍无效时，按下方「若无效」在 Tampermonkey 中开启 `外部(@require 和 @resource)`。
+> - Safari 无需任何专属修改；自行修改脚本时不要加 `@sandbox DOM`（该注入方式会被 GitHub 的 CSP 拦截，脚本完全不执行且无提示）。
 
 ### VS Code 集成浏览器
 
@@ -271,7 +278,7 @@ VS Code 集成浏览器  |
 
 #### v1.7.9 (2022-07-17)
 
-GitHub 的 ajax 载入方式逐步从 [defunkt/jquery-pjax](https://github.com/defunkt/jquery-pjax) 切换到 [hotwired/turbo](turbo.hotwired.dev), 导致已有的动态监测方式逐步失效
+GitHub 的 ajax 载入方式逐步从 [defunkt/jquery-pjax](https://github.com/defunkt/jquery-pjax) 切换到 [hotwired/turbo](https://turbo.hotwired.dev/), 导致已有的动态监测方式逐步失效
 
 目前, 通过以下修复:
 

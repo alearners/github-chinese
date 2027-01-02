@@ -139,6 +139,9 @@ const repositoryPages = [
 ];
 
 const preservedPages = [
+    ['https://github.com/advisories?query=type%3Areviewed', [], 'advisories'],
+    ['https://github.com/advisories/', [], 'advisories'],
+    ['https://github.com/advisories-tools/demo', [], 'repository'],
     ['https://github.com/settings/profile', [], 'settings/profile'],
     ['https://github.com/topics/javascript', [], 'topics'],
     ['https://github.com/notifications/subscriptions', [], 'notifications/subscriptions'],
@@ -155,6 +158,14 @@ const preservedPages = [
     ['https://github.com/organizations/acme/settings/profile', [], 'orgs/settings/profile'],
     ['https://github.com/acme/enterprise_plan', [], false],
     ['https://github.com/acme/sponsoring', [], false],
+    // 这些页面形如 /<owner>/<repo>，但没有任何一级路径是账号名（#591）
+    ['https://github.com/advisories/GHSA-25qc-m4pw-2w8r', [], false],
+    ['https://github.com/customer-stories/spotify', [], false],
+    ['https://github.com/readme/featured', [], false],
+    ['https://github.com/about/careers', [], false],
+    ['https://github.com/resources/articles', [], false],
+    ['https://github.com/enterprise/startups', [], false],
+    ['https://github.com/enterprises/acme', [], false],
     ['https://github.com/settings-tools/project', [], 'repository'],
     ['https://github.com/login', [], 'login'],
     ['https://github.com/acme/project', ['session-authentication'], 'session-authentication'],
@@ -230,4 +241,18 @@ test('repository_nwo 元数据仍然有效，不被路径回退取代', () => {
     assert.equal(loaded.detect(), false);
     loaded.env.setNwo('acme/project');
     assert.equal(loaded.detect(), 'repository');
+});
+
+test('安全公告列表使用专属词条，保留包名和致谢对象', () => {
+    const page = loadI18N()['zh-CN'].advisories;
+    assert.equal(page.title.static['GitHub Advisory Database · GitHub'], 'GitHub 安全公告数据库 · GitHub');
+    assert.equal(page.static['Filter by severity'], '按严重级别筛选');
+    assert.equal(page.static['npm'], undefined);
+    for (const [text, expected] of [
+        ['Credited to octo-cat', '致谢：octo-cat'],
+        ['Severity: high', '严重级别：高风险'],
+        ['GHSA-abcd-1234-5678', 'GHSA-abcd-1234-5678'],
+    ]) {
+        assert.equal(page.regexp.reduce((s, [re, value]) => s.replace(re, value), text), expected);
+    }
 });
